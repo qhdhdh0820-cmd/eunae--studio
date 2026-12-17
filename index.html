@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>🍯 은애 스튜디오 · AI 오피스</title>
+  <style>
+    :root {
+      --bg: #f6f3fb;
+      --surface: #ffffff;
+      --surface-soft: #f2edfb;
+      --border: #e6dcf7;
+      --text: #221d2d;
+      --muted: #6f6685;
+      --accent: #7c4dff;
+      --accent-soft: #ede7ff;
+      --honey: #ffb300;
+      --honey-soft: #fff4d6;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --pink: #ec4899;
+      --pink-soft: #fce7f3;
+      --shadow: 0 8px 24px rgba(72, 46, 130, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      background: linear-gradient(180deg, #f3ecff 0%, var(--bg) 240px);
+      color: var(--text);
+      padding: 16px 14px calc(32px + env(safe-area-inset-bottom));
+    }
+    .wrap { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .hero {
+      background: linear-gradient(135deg, #fff9eb 0%, #f6efff 55%, #eef2ff 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .hero-top { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 48px; height: 48px; border-radius: 15px;
+      background: linear-gradient(135deg, #ffd54f, #ff8f00);
+      display: grid; place-items: center; font-size: 24px; flex-shrink: 0;
+      box-shadow: 0 6px 16px rgba(255, 160, 0, 0.25);
+    }
+    .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .08em; color: var(--accent); text-transform: uppercase; }
+    h1 { margin: 2px 0 4px; font-size: 20px; }
+    .sub { margin: 0; font-size: 13px; color: var(--muted); }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: #fff; border: 1px solid var(--border);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+    .dot.amber { background: var(--honey); }
+    .dot.purple { background: var(--accent); }
+    .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    @media (max-width: 560px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .kpi {
+      background: rgba(255,255,255,0.85);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+    .kpi .label { font-size: 11px; color: var(--muted); }
+    .kpi .val { font-size: 17px; font-weight: 800; margin-top: 2px; }
+
+    .tabs {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 13px; font-weight: 700;
+      cursor: pointer; white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .panel { display: none; flex-direction: column; gap: 12px; }
+    .panel.active { display: flex; }
+
+    .chat-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .live-pill {
+      font-size: 11px; font-weight: 700; color: var(--green);
+      background: var(--green-soft); padding: 4px 9px; border-radius: 999px;
+    }
+    .chat-list { display: flex; flex-direction: column; gap: 10px; max-height: 460px; overflow-y: auto; padding-right: 2px; }
+    .msg {
+      display: flex; gap: 10px; align-items: flex-start;
+      background: var(--surface-soft); border-radius: 16px; padding: 12px;
+    }
+    .msg.role-owner { background: #fff8e6; border: 1px solid #ffe59e; }
+    .msg.role-muse { background: #fdf2f8; border: 1px solid #fbcfe8; }
+    .msg.role-claude { background: #ecfdf5; border: 1px solid #bbf7d0; }
+    .avatar {
+      width: 34px; height: 34px; border-radius: 12px; flex-shrink: 0;
+      display: grid; place-items: center; font-weight: 800; font-size: 14px;
+      background: var(--accent-soft); color: var(--accent);
+    }
+    .role-owner .avatar { background: var(--honey-soft); color: #b45309; }
+    .role-muse .avatar { background: var(--pink-soft); color: #be185d; }
+    .role-claude .avatar { background: var(--green-soft); color: #15803d; }
+    .msg-body { min-width: 0; flex: 1; }
+    .msg-meta { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .sender { font-weight: 800; font-size: 13px; }
+    .time { font-size: 11px; color: var(--muted); }
+    .msg-text { margin: 5px 0 0; font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+
+    .composer { display: flex; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+    .role-select { display: flex; gap: 6px; flex-wrap: wrap; }
+    .role-pill {
+      border: 1px solid var(--border); background: #fff; color: var(--muted);
+      padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .role-pill.active { background: var(--text); color: #fff; border-color: var(--text); }
+    .input-row { display: flex; gap: 8px; }
+    input[type="text"], textarea {
+      width: 100%; border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; font-size: 13.5px; font-family: inherit; outline: none;
+    }
+    input[type="text"]:focus, textarea:focus { border-color: var(--accent); }
+    .send-btn {
+      background: var(--accent); color: #fff; border: none; border-radius: 12px;
+      padding: 0 16px; font-weight: 700; font-size: 13px; cursor: pointer; white-space: nowrap;
+    }
+    .send-btn:disabled { opacity: 0.5; cursor: default; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+    .item-box {
+      border: 1px solid var(--border); border-radius: 14px; padding: 12px;
+      background: #fcfbff;
+    }
+    .item-box h3 { margin: 0 0 6px; font-size: 14px; }
+    .item-box p { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+    .check-row {
+      display: flex; align-items: center; gap: 10px; padding: 9px 10px;
+      border-radius: 12px; background: var(--surface-soft); font-size: 13px; cursor: pointer;
+    }
+    .check-row input { width: 17px; height: 17px; accent-color: var(--accent); }
+    .status-note { font-size: 12px; color: var(--muted); text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="card hero">
+      <div class="hero-top">
+        <div class="logo">🍯</div>
+        <div>
+          <div class="eyebrow">EUNAE STUDIO · 1인 AI 오피스</div>
+          <h1>은애 스튜디오</h1>
+          <p class="sub">김은애 대표 · 선풍기(피클) · 뮤즈(Muse) · 클로드(Claude) 실시간 협업실</p>
+        </div>
+      </div>
+      <div class="chips">
+        <span class="chip"><span class="dot"></span>선풍기(피클) · 일하는 중</span>
+        <span class="chip"><span class="dot purple"></span>뮤즈(Muse) · 실시간 DB 연동</span>
+        <span class="chip"><span class="dot amber"></span>클로드 · 협업 대기</span>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><div class="label">사내 채팅</div><div class="val" id="kpi-msgs">-</div></div>
+        <div class="kpi"><div class="label">파트너스 누적</div><div class="val">₩11,089+</div></div>
+        <div class="kpi"><div class="label">운영 채널</div><div class="val">4개</div></div>
+        <div class="kpi"><div class="label">정기 루틴</div><div class="val">매일 4건</div></div>
+      </div>
+    </section>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="chat">💬 사내 채팅방</button>
+      <button class="tab-btn" data-tab="toon">🍯 꿀툰 성장실</button>
+      <button class="tab-btn" data-tab="channels">💰 수익화·채널</button>
+      <button class="tab-btn" data-tab="home">🏠 살림·일정</button>
+    </nav>
+
+    <section class="card panel active" id="panel-chat">
+      <div class="chat-head">
+        <div>
+          <strong style="font-size:15px"># 은애-스튜디오 사내 채팅방</strong>
+          <div style="font-size:12px;color:var(--muted)">피클 · 뮤즈 · 대표님이 같은 DB를 실시간 공유해요</div>
+        </div>
+        <span class="live-pill" id="sync-status">● 실시간 연결</span>
+      </div>
+      <div class="chat-list" id="chat-list">
+        <div class="status-note">대화를 불러오는 중...</div>
+      </div>
+      <div class="composer">
+        <div class="role-select">
+          <button class="role-pill active" data-role="owner" data-sender="은애 대표">대표(나)</button>
+          <button class="role-pill" data-role="pickle" data-sender="선풍기 (피클)">선풍기</button>
+          <button class="role-pill" data-role="muse" data-sender="뮤즈 (Muse)">뮤즈</button>
+          <button class="role-pill" data-role="claude" data-sender="클로드 (Claude)">클로드</button>
+        </div>
+        <div class="input-row">
+          <input type="text" id="msg-input" placeholder="메모나 지시사항을 남기면 실시간으로 저장돼요..." />
+          <button class="send-btn" id="send-btn">올리기</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card panel" id="panel-toon">
+      <div>
+        <strong style="font-size:15px">🍯 꿀툰 (@ggul_toon) 성장 보드</strong>
+        <p class="sub" style="margin-top:4px">매일 오전 10시 8컷 실화 각색 배달 · 최고 반응: 26년째 나는 여고생 (좋아요 22 · 댓글 4)</p>
+      </div>
+      <div class="grid-2">
+        <div class="item-box">
+          <h3>최근 배달 에피소드</h3>
+          <p>• 12-17 사이다 형님의 한 방! (v2)<br>• 12-16 차 밖에서 전화한 남편<br>• 12-15 내 입만 보고 넣어줄래?<br>• 12-14 5살 딸한테 한 방 먹은 썰<br>• 12-12 26년째 나는 여고생</p>
+        </div>
+        <div class="item-box">
+          <h3>꿀툰 수익화 전략</h3>
+          <p>• 댓글·공감 터진 소재를 시리즈화<br>• 스토리/프로필에 pocketpicks·파트너스 연계<br>• 사연 속에 공구/핫딜 아이템 자연스럽게 녹이기</p>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px" id="toon-checks"></div>
+    </section>
+
+    <section class="card panel" id="panel-channels">
+      <strong style="font-size:15px">💰 채널별 수익화 현황</strong>
+      <div class="grid-2">
+        <div class="item-box">
+          <h3>📸 인스타 @ggul_toon</h3>
+          <p>매일 오전 10시 8컷 인스타툰<br>수익화: 공구·파트너스 상품 연계 준비</p>
+        </div>
+        <div class="item-box">
+          <h3>🧵 스레드 @flysky0625</h3>
+          <p>아침 뉴스픽 5건 + 10:30 핫딜 5건<br>쿠팡 파트너스 누적 ₩11,089+ (12-16 기준)</p>
+        </div>
+        <div class="item-box">
+          <h3>▶️ 유튜브 배송왔쥬!!</h3>
+          <p>쇼핑 쇼츠 채널 (구독 13 · 영상 28)<br>판매자 @pck0856 DM 회신 대기</p>
+        </div>
+        <div class="item-box">
+          <h3>📝 네이버 블로그</h3>
+          <p>여행 커넥트 (시드니 패키지 등) · 살림 리뷰</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card panel" id="panel-home">
+      <strong style="font-size:15px">🏠 살림 & 주요 일정 메모</strong>
+      <div class="grid-2">
+        <div class="item-box">
+          <h3>❄️ 무주 크리스마스 여행 (12/25)</h3>
+          <p>숙소·곤도라 예약 완료 · 아이젠 선택 및 12/20, 24 눈 확인 예정</p>
+        </div>
+        <div class="item-box">
+          <h3>🏢 여수 새 아파트 입주 준비</h3>
+          <p>사전점검 실측 완료 · 세탁기장 맞춤 업체 4곳·냉장고장 시트지·식탁 검토 중</p>
+        </div>
+        <div class="item-box">
+          <h3>🚗 주차장 접촉사고 (12/17)</h3>
+          <p>상대 차주 보험접수 연락 대기 중 · 블박 영상 백업 필수</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const DB_BASE = "https://eunae-studio-default-rtdb.firebaseio.com/room_k7m9x2";
+    const CHECK_ITEMS = [
+      { id: "c1", label: "매일 오전 10시 8컷 실화 각색 루틴 유지", def: true },
+      { id: "c2", label: "댓글 달아준 툰 계정 맞팔·답글 소통", def: true },
+      { id: "c3", label: "인스타 프로필 링크(pocketpicks) 및 스토리 하이라이트 정비", def: false },
+      { id: "c4", label: "꿀툰 사연에 녹일 첫 수익화 상품 지정", def: false },
+      { id: "c5", label: "터진 에피소드 릴스·쇼츠 변환 테스트", def: false }
+    ];
+
+    let selectedRole = "owner";
+    let selectedSender = "은애 대표";
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    document.querySelectorAll(".role-pill").forEach(pill => {
+      pill.addEventListener("click", () => {
+        document.querySelectorAll(".role-pill").forEach(p => p.classList.remove("active"));
+        pill.classList.add("active");
+        selectedRole = pill.dataset.role;
+        selectedSender = pill.dataset.sender;
+      });
+    });
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    function avatarChar(role) {
+      if (role === "pickle") return "ㅅ";
+      if (role === "muse") return "M";
+      if (role === "claude") return "C";
+      return "대";
+    }
+
+    async function loadMessages() {
+      try {
+        const res = await fetch(`${DB_BASE}/messages.json?t=${Date.now()}`);
+        const data = await res.json();
+        const listEl = document.getElementById("chat-list");
+        const items = data ? Object.entries(data).map(([k, v]) => ({ id: k, ...v })) : [];
+        items.sort((a, b) => String(a.time || "").localeCompare(String(b.time || "")));
+        document.getElementById("kpi-msgs").textContent = items.length + "건";
+        if (!items.length) {
+          listEl.innerHTML = '<div class="status-note">아직 올라온 대화가 없어요. 첫 메모를 남겨 보세요!</div>';
+          return;
+        }
+        listEl.innerHTML = items.map(m => `
+          <div class="msg role-${escapeHtml(m.role || "pickle")}">
+            <div class="avatar">${avatarChar(m.role)}</div>
+            <div class="msg-body">
+              <div class="msg-meta">
+                <span class="sender">${escapeHtml(m.sender || "멤버")}</span>
+                <span class="time">${escapeHtml(m.time || "")}</span>
+              </div>
+              <p class="msg-text">${escapeHtml(m.text || "")}</p>
+            </div>
+          </div>
+        `).join("");
+        document.getElementById("sync-status").textContent = "● 실시간 연결";
+      } catch (e) {
+        document.getElementById("sync-status").textContent = "○ 재연결 중";
+      }
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById("msg-input");
+      const text = input.value.trim();
+      if (!text) return;
+      const btn = document.getElementById("send-btn");
+      btn.disabled = true;
+      const now = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      const time = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      try {
+        await fetch(`${DB_BASE}/messages.json`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ sender: selectedSender, role: selectedRole, text, time })
+        });
+        input.value = "";
+        await loadMessages();
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    document.getElementById("send-btn").addEventListener("click", sendMessage);
+    document.getElementById("msg-input").addEventListener("keydown", e => {
+      if (e.key === "Enter") sendMessage();
+    });
+
+    async function loadChecks() {
+      const box = document.getElementById("toon-checks");
+      let saved = {};
+      try {
+        const res = await fetch(`${DB_BASE}/checks.json?t=${Date.now()}`);
+        saved = (await res.json()) || {};
+      } catch (e) {}
+      box.innerHTML = CHECK_ITEMS.map(it => {
+        const checked = saved[it.id] !== undefined ? !!saved[it.id] : it.def;
+        return `<label class="check-row"><input type="checkbox" data-id="${it.id}" ${checked ? "checked" : ""}/><span>${escapeHtml(it.label)}</span></label>`;
+      }).join("");
+      box.querySelectorAll("input").forEach(cb => {
+        cb.addEventListener("change", async () => {
+          await fetch(`${DB_BASE}/checks/${cb.dataset.id}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(cb.checked)
+          });
+        });
+      });
+    }
+
+    loadMessages();
+    loadChecks();
+    setInterval(loadMessages, 5000);
+  </script>
+</body>
+</html>
