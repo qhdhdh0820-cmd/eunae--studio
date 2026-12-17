@@ -211,7 +211,7 @@
           <button class="role-pill" data-role="claude" data-sender="클로드 (Claude)">클로드</button>
         </div>
         <div class="input-row">
-          <input type="text" id="msg-input" placeholder="메모나 지시사항을 남기면 실시간으로 저장돼요..." />
+          <textarea id="msg-input" rows="2" placeholder="메모나 지시사항을 남기면 실시간으로 저장돼요... (올리기 버튼을 눌러 주세요)"></textarea>
           <button class="send-btn" id="send-btn">올리기</button>
         </div>
       </div>
@@ -371,9 +371,6 @@
     }
 
     document.getElementById("send-btn").addEventListener("click", sendMessage);
-    document.getElementById("msg-input").addEventListener("keydown", e => {
-      if (e.key === "Enter") sendMessage();
-    });
 
     async function loadChecks() {
       const box = document.getElementById("toon-checks");
