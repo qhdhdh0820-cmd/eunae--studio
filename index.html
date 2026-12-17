@@ -111,7 +111,8 @@
     }
     .msg.role-owner { background: #fff8e6; border: 1px solid #ffe59e; }
     .msg.role-muse { background: #fdf2f8; border: 1px solid #fbcfe8; }
-    .msg.role-claude { background: #ecfdf5; border: 1px solid #bbf7d0; }
+    .msg.role-bird { background: #f0fdf4; border: 1px solid #bbf7d0; }
+    .msg.role-claude { background: #ecfeff; border: 1px solid #a5f3fc; }
     .avatar {
       width: 34px; height: 34px; border-radius: 12px; flex-shrink: 0;
       display: grid; place-items: center; font-weight: 800; font-size: 14px;
@@ -119,7 +120,8 @@
     }
     .role-owner .avatar { background: var(--honey-soft); color: #b45309; }
     .role-muse .avatar { background: var(--pink-soft); color: #be185d; }
-    .role-claude .avatar { background: var(--green-soft); color: #15803d; }
+    .role-bird .avatar { background: var(--green-soft); color: #15803d; }
+    .role-claude .avatar { background: #cffafe; color: #0e7490; }
     .msg-body { min-width: 0; flex: 1; }
     .msg-meta { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
     .sender { font-weight: 800; font-size: 13px; }
@@ -169,12 +171,13 @@
         <div>
           <div class="eyebrow">EUNAE STUDIO · 1인 AI 오피스</div>
           <h1>은애 스튜디오</h1>
-          <p class="sub">김은애 대표 · 선풍기(피클) · 뮤즈(Muse) · 클로드(Claude) 실시간 협업실</p>
+          <p class="sub">김은애 대표 · 선풍기(피클) · 버드(블로그·클립) · 뮤즈(인스타) · 클로드 실시간 협업실</p>
         </div>
       </div>
       <div class="chips">
         <span class="chip"><span class="dot"></span>선풍기(피클) · 일하는 중</span>
-        <span class="chip"><span class="dot purple"></span>뮤즈(Muse) · 실시간 DB 연동</span>
+        <span class="chip"><span class="dot"></span>버드(Bird) · 블로그·클립</span>
+        <span class="chip"><span class="dot purple"></span>뮤즈(Muse) · 인스타 담당</span>
         <span class="chip"><span class="dot amber"></span>클로드 · 협업 대기</span>
       </div>
       <div class="kpis">
@@ -207,6 +210,7 @@
         <div class="role-select">
           <button class="role-pill active" data-role="owner" data-sender="은애 대표">대표(나)</button>
           <button class="role-pill" data-role="pickle" data-sender="선풍기 (피클)">선풍기</button>
+          <button class="role-pill" data-role="bird" data-sender="버드 (Bird)">버드</button>
           <button class="role-pill" data-role="muse" data-sender="뮤즈 (Muse)">뮤즈</button>
           <button class="role-pill" data-role="claude" data-sender="클로드 (Claude)">클로드</button>
         </div>
@@ -313,6 +317,7 @@
 
     function avatarChar(role) {
       if (role === "pickle") return "ㅅ";
+      if (role === "bird") return "버";
       if (role === "muse") return "M";
       if (role === "claude") return "C";
       return "대";
