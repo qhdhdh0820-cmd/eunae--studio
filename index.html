@@ -161,6 +161,9 @@
     }
     .check-row input { width: 17px; height: 17px; accent-color: var(--accent); }
     .status-note { font-size: 12px; color: var(--muted); text-align: center; }
+    .msg-imgs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .msg-imgs a { display: block; width: 120px; height: 120px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+    .msg-imgs img { width: 100%; height: 100%; object-fit: cover; display: block; }
   </style>
 </head>
 <body>
@@ -344,6 +347,7 @@
                 <span class="time">${escapeHtml(m.time || "")}</span>
               </div>
               <p class="msg-text">${escapeHtml(m.text || "")}</p>
+              ${Array.isArray(m.images) && m.images.length ? `<div class="msg-imgs">${m.images.map(u => `<a href="${escapeHtml(u)}" target="_blank" rel="noopener"><img src="${escapeHtml(u)}" alt="첨부 이미지" loading="lazy"/></a>`).join("")}</div>` : ""}
             </div>
           </div>
         `).join("");
