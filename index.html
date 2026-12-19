@@ -166,6 +166,12 @@
     .msg-imgs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
     .msg-imgs a { display: block; width: 120px; height: 120px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
     .msg-imgs img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .chat-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .tool-btn {
+      border: 1px solid var(--border); background: #fff; color: var(--muted);
+      padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .tool-btn.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
   </style>
 </head>
 <body>
@@ -207,7 +213,11 @@
           <strong style="font-size:15px"># 은애-스튜디오 사내 채팅방</strong>
           <div style="font-size:12px;color:var(--muted)">피클 · 뮤즈 · 대표님이 같은 DB를 실시간 공유해요</div>
         </div>
-        <span class="live-pill" id="sync-status">● 실시간 연결</span>
+        <div class="chat-tools">
+          <button class="tool-btn active" id="sort-btn" title="정렬 전환">🔽 최신글 위</button>
+          <button class="tool-btn" id="jump-btn" title="목록 끝으로 이동">⬇️ 맨 아래</button>
+          <span class="live-pill" id="sync-status">● 실시간 연결</span>
+        </div>
       </div>
       <div class="chat-list" id="chat-list">
         <div class="status-note">대화를 불러오는 중...</div>
@@ -331,19 +341,19 @@
       return "대";
     }
 
-    async function loadMessages() {
-      try {
-        const res = await fetch(`${DB_BASE}/messages.json?t=${Date.now()}`);
-        const data = await res.json();
-        const listEl = document.getElementById("chat-list");
-        const items = data ? Object.entries(data).map(([k, v]) => ({ id: k, ...v })) : [];
-        items.sort((a, b) => String(a.time || "").localeCompare(String(b.time || "")));
-        document.getElementById("kpi-msgs").textContent = items.length + "건";
-        if (!items.length) {
-          listEl.innerHTML = '<div class="status-note">아직 올라온 대화가 없어요. 첫 메모를 남겨 보세요!</div>';
-          return;
-        }
-        listEl.innerHTML = items.map(m => `
+    let newestFirst = true;
+    let lastSig = "";
+    let cachedItems = [];
+
+    function renderMessages(scrollToEdge) {
+      const listEl = document.getElementById("chat-list");
+      document.getElementById("kpi-msgs").textContent = cachedItems.length + "건";
+      if (!cachedItems.length) {
+        listEl.innerHTML = '<div class="status-note">아직 올라온 대화가 없어요. 첫 메모를 남겨 보세요!</div>';
+        return;
+      }
+      const list = newestFirst ? [...cachedItems].reverse() : cachedItems;
+      listEl.innerHTML = list.map(m => `
           <div class="msg role-${escapeHtml(m.role || "pickle")}">
             <div class="avatar">${avatarChar(m.role)}</div>
             <div class="msg-body">
@@ -356,6 +366,48 @@
             </div>
           </div>
         `).join("");
+      if (scrollToEdge) {
+        listEl.scrollTop = newestFirst ? 0 : listEl.scrollHeight;
+      }
+    }
+
+    document.getElementById("sort-btn").addEventListener("click", () => {
+      newestFirst = !newestFirst;
+      const btn = document.getElementById("sort-btn");
+      const jump = document.getElementById("jump-btn");
+      btn.textContent = newestFirst ? "🔽 최신글 위" : "🔼 대화순";
+      btn.classList.toggle("active", newestFirst);
+      jump.textContent = newestFirst ? "⬇️ 맨 아래" : "⬆️ 맨 위";
+      renderMessages(true);
+    });
+
+    document.getElementById("jump-btn").addEventListener("click", () => {
+      const listEl = document.getElementById("chat-list");
+      const atTop = listEl.scrollTop < 40;
+      if (newestFirst) {
+        listEl.scrollTop = atTop ? listEl.scrollHeight : 0;
+      } else {
+        listEl.scrollTop = (listEl.scrollHeight - listEl.clientHeight - listEl.scrollTop < 40) ? 0 : listEl.scrollHeight;
+      }
+    });
+
+    async function loadMessages() {
+      try {
+        const res = await fetch(`${DB_BASE}/messages.json?t=${Date.now()}`);
+        const data = await res.json();
+        const items = data ? Object.entries(data).map(([k, v]) => ({ id: k, ...v })) : [];
+        items.sort((a, b) => String(a.time || "").localeCompare(String(b.time || "")));
+        const sig = items.length + ":" + (items.length ? items[items.length - 1].id : "");
+        const firstLoad = !lastSig;
+        if (sig !== lastSig) {
+          const listEl = document.getElementById("chat-list");
+          const wasNearLatest = newestFirst
+            ? listEl.scrollTop < 60
+            : (listEl.scrollHeight - listEl.clientHeight - listEl.scrollTop < 60);
+          cachedItems = items;
+          lastSig = sig;
+          renderMessages(firstLoad || wasNearLatest);
+        }
         document.getElementById("sync-status").textContent = "● 실시간 연결";
       } catch (e) {
         document.getElementById("sync-status").textContent = "○ 재연결 중";
